@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://blackforge.local/schema/run-event.schema.json",
+  "title": "Blackforge run event",
+  "description": "One line of runs/<id>/events.jsonl or a dashboard fixture: one dispatch or handoff. Durable, small, additive-only bookkeeping for the local dashboard — it never gates or changes a cycle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "candidate_id",
+    "source_commit",
+    "timestamp",
+    "agent",
+    "event_type",
+    "decision",
+    "evidence_path",
+    "next_state"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "The cycle id, <YYYY-MM-DD-owner-name>. Usually equal to candidate_id in this one-candidate-at-a-time design; kept as a separate field for a future retry/re-run case."
+    },
+    "candidate_id": {
+      "type": "string",
+      "description": "The candidate's cycle id, <YYYY-MM-DD-owner-name>."
+    },
+    "source_commit": {
+      "type": ["string", "null"],
+      "description": "Full pinned commit SHA once Nightseer has pinned one; null before that (Scryer/Aegis preflight events)."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 / ISO 8601, UTC, e.g. 2026-09-30T12:00:00Z."
+    },
+    "agent": {
+      "type": "string",
+      "enum": [
+        "sauron", "scryer", "aegis", "nightseer", "relic-hunter", "anatomist",
+        "arbiter", "alioth", "forgemaster", "warden", "scorekeeper",
+        "oracle", "vaultkeeper", "chronicler", "riftkeeper", "reclaimer"
+      ],
+      "description": "The room this event is about. 'sauron' is used for the dispatch event that opens a door."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": ["dispatch", "handoff", "halt", "cancel", "pause", "resume", "vault", "ship"],
+      "description": "dispatch: Sauron opens a room. handoff: a room's durable record came back. halt: an Aegis security halt (preflight or mid-route). cancel: the room stopped before returning a handoff (a cancel request, an enforced limit or an unrecoverable error); not a judgement on the candidate. pause / resume: the runner confirmed it stopped at a safe checkpoint (pause) or continued from it (resume); only the runner writes these. vault: Vaultkeeper recorded an approved asset. ship: Riftkeeper opened a product PR."
+    },
+    "decision": {
+      "type": ["string", "null"],
+      "enum": [
+        "continue", "reject", "approve", "pass", "pass-with-conditions",
+        "fail", "veto", "clear", "halt", null
+      ],
+      "description": "The handoff's decision value. null for a bare 'dispatch' event."
+    },
+    "evidence_path": {
+      "type": ["string", "null"],
+      "description": "One path (optionally with :lines) the decision leans on most, or null. This is a pointer, never file content."
+    },
+    "next_state": {
+      "type": ["string", "null"],
+      "description": "The next room's agent id, 'alioth' on any rejection or halt, or 'stopped' at T11. null only for a bare 'dispatch' event where the outcome isn't known yet."
+    }
+  }
+}

@@ -86,6 +86,10 @@ This is the design of the system: its rules, roles and contracts. The products i
 4. **Reject loudly, remember why.** Rejections are first-class records, so the system learns without repeating work.
 5. **Humans hold the keys.** Agents propose. The owner approves, merges and ships.
 
+## Related
+
+- **[Jibril OS](https://github.com/kylegonzales-droid/jibril-os):** my AI command centre. It's where the AI team works and where I approve what Black Forge produces.
+
 ---
 
 © 2026 Kyle Gonzales. All rights reserved. Published so the design can be read. See [LICENSE](LICENSE).
